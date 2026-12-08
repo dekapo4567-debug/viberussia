@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викторина по русскому языку</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#fdf1f5;--card:#ffffff;--text:#5c2a3e;--sub:#8f5f75;
+  --accent:#e06090;--accent2:#f2a3bd;--border:#f0c8d8;--shadow:rgba(224,96,144,.18);
+}
+body{
+  font-family:'Segoe UI',Verdana,sans-serif;min-height:100vh;
+  background:var(--bg);color:var(--text);
+  transition:background .6s,color .6s;overflow-x:hidden;
+}
+/* декоративный узор-фон */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23c98aa6' stroke-width='1.2'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3Cpath d='M60 8 C68 22 52 22 60 34 C68 22 52 22 60 8 Z'/%3E%3Cpath d='M60 112 C68 98 52 98 60 86 C68 98 52 98 60 112 Z'/%3E%3Cpath d='M8 60 C22 52 22 68 34 60 C22 52 22 68 8 60 Z'/%3E%3Cpath d='M112 60 C98 52 98 68 86 60 C98 52 98 68 112 60 Z'/%3E%3Cpath d='M22 22 Q60 44 98 22'/%3E%3Cpath d='M22 98 Q60 76 98 98'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:120px 120px;opacity:.16;
+}
+.wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:84px 16px 40px}
+/* верхняя панель */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;align-items:center;gap:10px;padding:12px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 2px 14px var(--shadow)}
+.tdot{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:19px;transition:transform .2s,border-color .2s;display:flex;align-items:center;justify-content:center}
+.tdot:hover{transform:scale(1.15)}
+.tdot.on{border-color:var(--accent);transform:scale(1.12);box-shadow:0 0 10px var(--shadow)}
+.sidebtn{height:40px;padding:0 16px;border-radius:20px;border:2px solid var(--accent);background:var(--card);color:var(--text);cursor:pointer;font-size:16px;transition:transform .2s}
+.sidebtn:hover{transform:scale(1.06)}
+/* карточка с узорной рамкой */
+.card{
+  position:relative;background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:34px 30px;max-width:640px;width:100%;
+  box-shadow:0 10px 40px var(--shadow);text-align:center;
+}
+.card::before,.card::after{
+  content:"❋";position:absolute;color:var(--accent);font-size:26px;opacity:.85;
+}
+.card::before{top:-14px;left:-8px}
+.card::after{bottom:-14px;right:-8px}
+.frame{border:2px solid var(--accent);border-radius:14px;padding:2px;margin:0 -2px}
+.frame-inner{border:1px dashed var(--accent2);border-radius:12px;padding:26px 20px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,5vw,42px);font-weight:700;
+  background:linear-gradient(120deg,var(--accent),var(--accent2),var(--accent));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--accent);}
+.sub{color:var(--sub);margin-top:10px;font-size:16px;line-height:1.5}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;justify-content:center}
+.divider::before,.divider::after{content:"";height:2px;width:90px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent2));}
+.divider::after{background:linear-gradient(90deg,var(--accent2),transparent)}
+.divider span{color:var(--accent);font-size:22px}
+.theme-label{color:var(--sub);font-size:14px;margin-bottom:12px}
+.btn{
+  display:inline-block;padding:15px 44px;border:none;border-radius:14px;cursor:pointer;
+  font-size:19px;font-weight:700;color:#fff;letter-spacing:.4px;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));
+  box-shadow:0 6px 22px var(--shadow);transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 28px var(--shadow)}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--accent);box-shadow:none}
+.best{margin-top:18px;color:var(--sub);font-size:15px}
+.best b{color:var(--accent)}
+.hidden{display:none!important}
+/* викторина */
+.quiztop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;color:var(--sub)}
+.score{color:var(--accent);font-weight:700}
+.progress{height:8px;border-radius:6px;background:var(--border);overflow:hidden;margin-bottom:20px}
+.progress i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.qtext{font-family:Georgia,serif;font-size:clamp(19px,3vw,24px);font-weight:700;margin-bottom:22px;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{
+  padding:14px 12px;border-radius:12px;border:2px solid var(--border);background:var(--card);
+  color:var(--text);font-size:16px;cursor:pointer;transition:transform .15s,border-color .2s,background .2s;
+}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent)}
+.opt.correct{border-color:#3fae6a;background:rgba(63,174,106,.16);font-weight:700}
+.opt.wrong{border-color:#d9536a;background:rgba(217,83,106,.16)}
+.opt:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px dashed var(--accent2);
+  color:var(--sub);font-size:14.5px;line-height:1.5;text-align:left;display:none}
+.feedback.show{display:block}
+.next{margin-top:16px}
+/* финал */
+.stars{font-size:44px;letter-spacing:6px;margin:8px 0 4px}
+.finalscore{font-size:22px;margin:6px 0 2px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+/* частицы и космос */
+#part{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#twinkle{position:fixed;inset:0;pointer-events:none;z-index:0}
+.tw{position:absolute;border-radius:50%;animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{0%{opacity:.15}100%{opacity:.95}}
+.part{position:fixed;top:-40px;font-size:19px;animation:fall linear forwards;will-change:transform;pointer-events:none}
+@keyframes fall{
+  0%{transform:translateY(-40px) rotate(0deg);opacity:.9}
+  100%{transform:translateY(110vh) rotate(340deg);opacity:.35}
+}
+.meteor{position:fixed;top:-10%;z-index:0;pointer-events:none;width:120px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 12px 3px rgba(255,255,255,.65);
+  animation:meteor 1.4s linear forwards}
+@keyframes meteor{0%{transform:translate(0,0) rotate(28deg);opacity:1}100%{transform:translate(48vw,80vh) rotate(28deg);opacity:0}}
+.rocket{position:fixed;bottom:-90px;font-size:56px;z-index:3;pointer-events:none;
+  animation:fly 2.6s ease-in forwards;filter:drop-shadow(0 0 14px rgba(255,150,60,.8))}
+@keyframes fly{0%{transform:translateY(0) rotate(-4deg);opacity:1}100%{transform:translateY(-115vh) rotate(-4deg);opacity:.2}}
+.rocket::after{content:"🔥";position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);font-size:30px}
+.sphint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:40;font-size:13px;
+  color:var(--sub);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 16px;opacity:.9}
+</style>
+</head>
+<body>
+<div id="twinkle"></div>
+<div id="part"></div>
+<div class="topbar" id="topbar"></div>
+<div class="wrap">
+  <!-- МЕНЮ -->
+  <div class="card" id="menu">
+    <div class="frame"><div class="frame-inner">
+      <div style="font-size:40px">🌸 📖 🌸</div>
+      <h1>Викторина по русскому языку</h1>
+      <div class="divider"><span>❦</span></div>
+      <p class="sub">Сто вопросов о гласных и согласных, корнях, суффиксах,<br>окончаниях и слитном написании. Проверь себя!</p>
+      <div class="divider"><span>❧</span></div>
+      <p class="theme-label">выбери настроение — тема меняется в любой момент</p>
+      <div id="menuThemes" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px"></div>
+      <button class="btn" onclick="startGame()">Начать игру ✒</button>
+      <p class="best" id="bestLine"></p>
+    </div></div>
+  </div>
+  <!-- ИГРА -->
+  <div class="card hidden" id="quiz">
+    <div class="quiztop"><span id="counter">Вопрос 1 из 100</span><span class="score" id="score">★ 0</span></div>
+    <div class="progress"><i id="pbar"></i></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="next"><button class="btn hidden" id="nextBtn" onclick="nextQ()">Дальше →</button></div>
+  </div>
+  <!-- ФИНАЛ -->
+  <div class="card hidden" id="final">
+    <div class="frame"><div class="frame-inner">
+      <div style="font-size:40px">🏆</div>
+      <h1>Игра пройдена!</h1>
+      <div class="divider"><span>❦</span></div>
+      <div class="stars" id="stars"></div>
+      <p class="finalscore" id="finalScore"></p>
+      <p class="sub" id="finalMsg"></p>
+      <div class="row">
+        <button class="btn" onclick="startGame()">Играть ещё раз</button>
+        <button class="btn ghost" onclick="showMenu()">В главное меню</button>
+      </div>
+      <div class="divider"><span>❧</span></div>
+      <p class="theme-label">полюбуйся темами перед новым кругом</p>
+      <div id="finalThemes" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+    </div></div>
+  </div>
+</div>
+<div class="sphint hidden" id="sphint">🚀 Нажми Space — и ракета взлетит!</div>
+<script>
+const QUESTIONS = [["Сколько букв в русском алфавите?", ["32", "33", "34", "31"], 1, "Всего 33 буквы: 10 гласных, 21 согласная и 2 знака (Ь и Ъ)."], ["Сколько гласных букв в алфавите?", ["8", "10", "11", "6"], 1, "Гласных букв десять: а, е, ё, и, о, у, ы, э, ю, я."], ["Сколько гласных звуков в русском языке?", ["6", "10", "4", "8"], 0, "Гласных звуков шесть: [а], [о], [у], [э], [и], [ы]."], ["Сколько согласных букв в алфавите?", ["20", "21", "22", "19"], 1, "Согласных букв двадцать одна."], ["Какие буквы не обозначают звуков?", ["Ь и Ъ", "Й и Ь", "Е и Ё", "О и А"], 0, "Ь и Ъ — это знаки: они не обозначают звуков, а служат для указания мягкости и разделения."], ["Какой звук обозначает буква Й?", ["гласный", "согласный", "это знак", "не обозначает звука"], 1, "Й — согласный, всегда мягкий звонкий звук [й']."], ["Когда Е, Ё, Ю, Я обозначают два звука?", ["в начале слова и после гласных", "никогда", "только в конце слова", "всегда"], 0, "Два звука они дают в начале слова, после гласных и после Ь и Ъ: яма, ёлка, вьюга."], ["Найдите звонкий согласный:", ["п", "к", "з", "ф"], 2, "З — звонкий согласный. П, К и Ф — глухие."], ["Найдите глухой согласный:", ["б", "д", "ш", "г"], 2, "Ш — глухой согласный. Б, Д и Г — звонкие."], ["Какие согласные всегда твёрдые?", ["Ж, Ш, Ц", "Ж, Ш, Ч", "Й, Щ, Ч", "З, Ж, Ш"], 0, "Ж, Ш и Ц всегда твёрдые, независимо от букв, стоящих после них."], ["Какие согласные всегда мягкие?", ["Ч, Щ, Й", "Ж, Ш, Ц", "Б, В, Г", "З, С, Ц"], 0, "Ч, Щ и Й всегда мягкие."], ["Сколько звуков в слове «яма»?", ["2", "3", "4", "5"], 2, "Букв три, а звуков четыре: [й], [а], [м], [а] — Я в начале слова даёт два звука."], ["Сколько звуков в слове «ель»?", ["2", "3", "4", "1"], 1, "Звука три: [й], [э], [л] — Е после мягкого знака даёт два звука."], ["Что обозначает мягкость согласного в слове «конь»?", ["гласная", "мягкий знак", "ударение", "ничего"], 1, "Мягкий знак Ь показывает мягкость согласного [н']."], ["Какие буквы показывают мягкость предыдущего согласного?", ["Е, Ё, И, Ю, Я и Ь", "А, О, У, Ы, Э", "только Ь", "никакие"], 0, "Мягкость обозначают буквы Е, Ё, И, Ю, Я и мягкий знак."], ["Какой последний звук в слове «дуб»?", ["[б]", "[п]", "[в]", "[ф]"], 1, "На конце слова звонкие согласные оглушаются: «дуб» произносится [дуп]."], ["Какой первый звук в слове «сдать»?", ["[с]", "[з]", "[ш]", "[ж]"], 1, "Перед звонким согласным глухой озвончается: «сдать» произносится [зда́ть]."], ["Какие звуки называют сонорными (непарными звонкими)?", ["Л, М, Н, Р, Й", "Б, В, Г", "Ж, Ш, Ц", "П, Ф, К"], 0, "Л, М, Н, Р, Й — сонорные: они звонкие и не имеют глухой пары."], ["Какой звук слышится после Ж в слове «жир»?", ["[и]", "[ы]", "[э]", "[а]"], 1, "После Ж, Ш и Ц буква И обозначает звук [ы]: [жы́р]."], ["Что показывает гласная второго ряда (Я, Ю, Е, Ё) после согласного?", ["твёрдость", "мягкость", "ударение", "глухость"], 1, "Гласные второго ряда показывают мягкость предыдущего согласного: ня, лю, ре."], ["Корень в слове «вода»:", ["вод", "да", "од", "ад"], 0, "Вода — водный — водолаз: корень -вод-."], ["Какое слово НЕ однокоренное с остальными?", ["вода", "водный", "водитель", "водолаз"], 2, "Водитель — от слова «водить». Остальные — от корня -вод- (вода)."], ["Корень в слове «морской»:", ["мор", "ск", "ой", "морс"], 0, "Морской — море — моряк: корень -мор-."], ["Какое слово НЕ однокоренное с остальными?", ["лес", "лесник", "лесной", "лиса"], 3, "Лиса — совсем другое слово. Лес, лесник, лесной — однокоренные."], ["Корень в слове «снежинка»:", ["снеж", "снег", "ин", "жин"], 0, "Снег — снежный — снежинка: корень с чередованием СНЕГ/СНЕЖ."], ["Проверочное слово к слову «водяной»:", ["вода", "водить", "ведро", "одуванчик"], 0, "Под ударением гласная проверяется: вода́ — во́ды."], ["В слове «вырос» корень:", ["рос", "раст", "рас", "ра"], 0, "Вырос — корень -рос- (чередование раст/рос: перед суффиксом -а- пишется А)."], ["Как проверяется безударная гласная в корне?", ["ударением", "словарём", "суффиксом", "приставкой"], 0, "Нужно подобрать проверочное слово с ударением на эту гласную."], ["Проверочное слово к «тропа»:", ["тропы", "тропинка", "тропка", "обход"], 0, "Тропа́ — тропы: под ударением слышится [о]."], ["Проверочное слово к «горе» (существительное):", ["горный", "гора", "гореть", "загар"], 1, "Горе (несчастье) проверяется словом «гора́» — ударная О."], ["Какое слово НЕ однокоренное с остальными?", ["ходить", "выходить", "ходьба", "худой"], 3, "Худой — другой корень. Остальные — от корня -ход-."], ["Корень в слове «голос»:", ["глас", "гол", "олос", "ол"], 1, "Голос — гласный звук: корень с чередованием ГОЛОС/ГЛАС."], ["В каком слове два корня?", ["самолёт", "поезд", "стол", "река"], 0, "Самолёт — сложное слово: корни -само- и -лёт-."], ["Какая соединительная гласная в слове «пароход»?", ["о", "а", "е", "нет"], 0, "В сложных словах пар- и -ход- соединяются гласной О."], ["Корень в слове «подводный»:", ["вод", "под", "ный", "од"], 0, "Приставка под-, корень -вод-, суффикс -н-, окончание -ый."], ["Какое слово НЕ однокоренное с остальными?", ["гора", "пригорок", "гористый", "гореть"], 3, "Гореть — другой корень (с чередованием гор/гар). Остальные — от -гор- (гора)."], ["Корень в слове «земля»:", ["зем", "мл", "ля", "земл"], 0, "Земля — земной — наземный: корень -зем-."], ["Какая гласная в корне «з..ря»?", ["а", "о", "е", "и"], 0, "Заря, зори — пишется А (чередование зар/зор: без ударения А)."], ["Корень в слове «берег»:", ["берег", "рег", "ере", "бер"], 0, "Берег — береговой: корень -берег-, приставку отрезать нельзя."], ["В какой паре есть чередование г/ж в корне?", ["снег — снежный", "луг — луга", "кот — коты", "дом — дома"], 0, "Снег — снежный: г чередуется с ж. В остальных парах корень не меняется."], ["Суффикс в слове «лисёнок»:", ["-ёнок-", "-лис-", "-ок-", "-ик-"], 0, "Лис-ёнок: суффикс -ёнок- указывает на детёныша."], ["Суффикс в слове «дружок»:", ["-ок-", "-ек-", "-ик-", "-очк-"], 0, "Друж-ок: суффикс -ок-."], ["В каком слове есть уменьшительный суффикс -ик-?", ["ключик", "ключевой", "ключи", "подъезд"], 0, "Ключ-ик: суффикс -ик- делает слово уменьшительным."], ["Суффикс в слове «Машенька»:", ["-еньк-", "-оньк-", "-ушк-", "-юшк-"], 0, "Маш-еньк-а: суффикс -еньк- — ласкательный."], ["Суффикс профессии в слове «учитель»:", ["-тель-", "-ист-", "-ник-", "-ер-"], 0, "Учит-ель: суффикс -тель- обозначает человека по действию."], ["Суффикс в слове «хоккеист»:", ["-ист-", "-ер-", "-тель-", "-ник-"], 0, "Хокке-ист: суффикс -ист- обозначает человека по занятию."], ["Суффикс прилагательного в слове «каменный»:", ["-енн-", "-онн-", "-н-", "-ян-"], 0, "Камен-н-ый: суффикс -енн- в прилагательных."], ["От «скорый» к «скорость» добавлен суффикс:", ["-ость-", "-ик-", "-ок-", "-ать-"], 0, "Скор-ость: суффикс -ость- образует существительные."], ["Суффикс в слове «садовник»:", ["-ник-", "-ов-", "-ик-", "-овник-"], 0, "Сад-ов-ник: суффикс -ник- (а -ов- тоже суффикс!)."], ["Суффикс в слове «переплётчик»:", ["-чик-", "-ик-", "-тель-", "-ист-"], 0, "Переплёт-чик: суффикс -чик- обозначает человека по профессии."], ["Какие суффиксы в слове «снежинка»?", ["-инк-", "-ин- и -к-", "-ик-", "-очк-"], 1, "Снеж-ин-к-а: два суффикса — -ин- и -к-."], ["Какое слово НЕ имеет суффикса -ник-?", ["ученик", "школьник", "дворник", "ельник"], 0, "В слове «ученик» суффикса -ник- нет: уч-еник."], ["Основа слова «берёзка»:", ["берёзк", "берёз", "к", "а"], 0, "Основа — всё слово без окончания: берёзк."], ["Суффикс в слове «подводник»:", ["-ник-", "-од-", "-вод-", "-ный-"], 0, "Под-вод-ник: суффикс -ник-."], ["В каком слове есть суффикс -очк-?", ["лодочка", "лодочный", "лодки", "палуба"], 0, "Лод-очк-а: суффикс -очк- уменьшительный."], ["Изменяемая часть слова — это:", ["окончание", "корень", "суффикс", "приставка"], 0, "Окончание — изменяемая часть слова, она меняется при изменении слова."], ["Для чего служит окончание?", ["для связи слов в предложении", "для нового смысла", "для ударения", "для красоты"], 0, "Окончание связывает слова в предложении и образует формы слова."], ["Окончание в слове «книга» (именительный падеж):", ["-а", "-ниг", "-кн", "-иг"], 0, "Книг-а: окончание -а, оно стоит после суффикса и корня."], ["В каком слове нулевое окончание?", ["стол", "стола", "столе", "столом"], 0, "Стол — окончание нулевое: его не видно, но оно есть при изменении слова (стола, столу)."], ["Часть слова без окончания называется:", ["основа", "корень", "суффикс", "приставка"], 0, "Основа — всё слово без окончания (и без формообразующего суффикса)."], ["Часть слова между корнем и окончанием:", ["суффикс", "основа", "приставка", "корень"], 0, "Суффикс стоит после корня, перед окончанием."], ["Окончание в глаголе «читал»:", ["-ал-", "-л-", "нулевое", "-ыл-"], 2, "Читал: окончание нулевое, суффикс -л- входит в основу прошедшего времени."], ["Окончание в слове «красивого»:", ["-ого", "-ив", "-красив", "-о"], 0, "Красив-ого: окончание -ого."], ["Что меняется при изменении слова по падежам?", ["окончание", "корень", "суффикс", "ударение"], 0, "Корень и суффиксы не меняются — меняется окончание."], ["«Дом → дома» — это:", ["форма слова", "другое слово", "новое слово с другим корнем", "приставка"], 0, "Слово осталось тем же — изменилась только форма (окончание)."], ["Окончание в слове «синего»:", ["-его", "-син", "-ий", "-е"], 0, "Син-его: окончание -его."], ["В каком слове нет окончания?", ["кино", "поля", "книги", "другу"], 0, "Кино — несклоняемое существительное, окончание нулевое во всех падежах."], ["Окончание в слове «учитель»:", ["-ель", "нулевое", "-ь", "-тел"], 1, "Учитель — окончание нулевое (учителя, учителю)."], ["Окончание в слове «задача»:", ["-а", "-да", "-ч", "-зач"], 0, "Задач-а: окончание -а."], ["Правильный порядок частей слова:", ["приставка, корень, суффикс, окончание", "корень, приставка, суффикс, окончание", "суффикс, приставка, корень, окончание", "окончание, корень, суффикс, приставка"], 0, "Схема: приставка → корень → суффикс → окончание."], ["НЕ с глаголами пишется:", ["раздельно", "слитно", "через дефис", "по-разному"], 0, "НЕ с глаголами пишется раздельно: не хочу, не знаю."], ["Какой глагол с НЕ пишется слитно?", ["ненавидеть", "не читать", "не знать", "не хотеть"], 0, "Исключения: ненавидеть, негодовать и др. — пишутся слитно."], ["«(Не)правда» — как пишется и почему?", ["слитно: можно заменить синонимом «ложь»", "раздельно: всегда так", "слитно: есть приставка", "раздельно: есть корень"], 0, "Если слово с НЕ можно заменить синонимом без НЕ — пишется слитно: неправда = ложь."], ["«Не хороший, а плохой» — как пишется?", ["раздельно", "слитно", "через дефис", "как хочешь"], 0, "Есть противопоставление с союзом «а» — НЕ пишется раздельно."], ["НЕ с краткими причастиями пишется:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Не прочитан, не сделан — раздельно."], ["«(Не)прочитанная книга» (без зависимых слов):", ["слитно", "раздельно", "через дефис", "как угодно"], 0, "Полное причастие без зависимых слов — слитно: непрочитанная."], ["Частицы БЫ, ЛИ, ЖЕ пишутся:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Эти частицы всегда пишутся раздельно: хотел бы, знали же."], ["Предлоги (на, в, с, по) пишутся со словами:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Предлоги — отдельные слова, они всегда пишутся раздельно."], ["Союзы ЗАТО, ТОЖЕ, ЧТОБЫ пишутся:", ["слитно", "раздельно", "через дефис", "как угодно"], 0, "Это цельные слова-союзы: слитно."], ["«У меня то же настроение» — как пишется?", ["то же раздельно", "тоже слитно", "так же", "тоже"], 0, "Здесь указательное местоимение с частицей — раздельно: ТО ЖЕ."], ["НЕ с деепричастиями пишется:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Не читая, не спеша — раздельно."], ["НЕ с числительными пишется:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Не два, не пятый — раздельно."], ["«(Не)приятель» — как пишется?", ["слитно: неприятель", "раздельно", "через дефис", "как угодно"], 0, "Существительное без противопоставления — слитно."], ["«(Не) был в кино» — как пишется?", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "Глагол был с НЕ — раздельно: не был."], ["«(Не)много устал» — как пишется?", ["слитно: немного", "раздельно", "через дефис", "как угодно"], 0, "Наречие немного пишется слитно."], ["Слово «некогда» (= нет времени) пишется:", ["слитно", "раздельно", "через дефис", "как угодно"], 0, "Некогда читать — слитно: это слово со значением «нет времени»."], ["НЕ с полными причастиями с зависимыми словами пишется:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Не прочитанная мною книга — раздельно, есть зависимое слово."], ["«(Не) достал до полки» — как пишется?", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "Глагол с НЕ — раздельно: не достал."], ["В какой частице есть дефис?", ["кое-кто", "никто", "некто", "ничего"], 0, "Частицы с КОЕ- пишутся через дефис: кое-кто, кое-что."], ["«(Не)лепо» (= глупо) — как пишется?", ["слитно", "раздельно", "через дефис", "как угодно"], 0, "Нелепо — слитно: слово без противопоставления."], ["«(Не) серьёзный, а шуточный» — как пишется?", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "Противопоставление с союзом «а» — раздельно."], ["Частица НЕ с личными местоимениями пишется:", ["раздельно", "слитно", "через дефис", "всегда слитно"], 0, "Не я, не он, не мне — раздельно."], ["В каком слове НЕ пишется слитно?", ["нелепый", "не умный", "не я", "не хочу"], 0, "Нелепый — прилагательное без противопоставления, слитно."], ["«(Не)годовать» — как пишется?", ["слитно: исключение", "раздельно", "через дефис", "как угодно"], 0, "Негодовать — глагол-исключение, пишется слитно."], ["«(Не)смотря на дождь» (= вопреки дождю):", ["слитно: предлог", "раздельно: деепричастие", "слитно: всегда", "раздельно: всегда"], 0, "Производный предлог «несмотря на» пишется слитно."], ["«(Не) смотря в окно» (деепричастие):", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "Деепричастие «не смотря» пишется раздельно."], ["«То же самое» — как пишется?", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "Местоимение с частицей — раздельно: то же самое."], ["«(Не)кого спросить» — как пишется?", ["слитно", "раздельно", "через дефис", "как угодно"], 0, "Некого спросить — слитно: местоимение с ударным НЕ без предлога."], ["«(Не) у кого спросить» — как пишется?", ["раздельно", "слитно", "через дефис", "как угодно"], 0, "НЕ с местоимением с предлогом — раздельно, в три слова: не у кого."], ["«(Не)лепый» и «(не)лепо» — в обоих словах НЕ пишется:", ["слитно", "раздельно", "через дефис", "по-разному"], 0, "Оба слова пишутся слитно: нелепый, нелепо."]];
+const THEMES = {
+  sakura:{name:"Сакура",icon:"🌸",glyph:"❀",
+    dark:{bg:"linear-gradient(165deg,#241a2e,#432640)",card:"rgba(255,255,255,.07)",text:"#ffe9f2",sub:"#d8b6c8",accent:"#ff8fb8",accent2:"#ffb8d1",border:"rgba(255,143,184,.4)",shadow:"rgba(255,143,184,.22)",part:["#ffc4d6","#ffb0c8","#ffd9e6"]},
+    light:{bg:"linear-gradient(165deg,#fdf1f5,#f7e3ec)",card:"#ffffff",text:"#5c2a3e",sub:"#8f5f75",accent:"#e06090",accent2:"#f2a3bd",border:"#f0c8d8",shadow:"rgba(224,96,144,.18)",part:["#f2a3bd","#e879a8","#f8c8d8"]}},
+  leaf:{name:"Лес",icon:"🍃",glyph:"✿",
+    dark:{bg:"linear-gradient(165deg,#12291c,#1f4430)",card:"rgba(255,255,255,.07)",text:"#eafff0",sub:"#a8cdb6",accent:"#7ed491",accent2:"#a8e8b8",border:"rgba(126,212,145,.4)",shadow:"rgba(126,212,145,.2)",part:["#8fe0a0","#b4e8c0","#6cc880"]},
+    light:{bg:"linear-gradient(165deg,#f0f9f1,#e2f2e6)",card:"#ffffff",text:"#2e5e3a",sub:"#5f8a6c",accent:"#3fae5c",accent2:"#8fd4a2",border:"#c2e4cd",shadow:"rgba(63,174,92,.18)",part:["#7fcf95","#a8e0b8","#5fbf7e"]}},
+  winter:{name:"Зима",icon:"❄",glyph:"❄",
+    dark:{bg:"linear-gradient(165deg,#141f33,#1f3352)",card:"rgba(255,255,255,.07)",text:"#eaf4ff",sub:"#a8c0dd",accent:"#8fc7ff",accent2:"#b4dcff",border:"rgba(143,199,255,.4)",shadow:"rgba(143,199,255,.2)",part:["#cfe8ff","#b4dcff","#e8f4ff"]},
+    light:{bg:"linear-gradient(165deg,#eef6ff,#e0edfa)",card:"#ffffff",text:"#2c4a6e",sub:"#5f7fa3",accent:"#3f82c8",accent2:"#8fc0ea",border:"#c8ddf0",shadow:"rgba(63,130,200,.18)",part:["#9cc6ea","#7fb0dd","#c2dff5"]}},
+  space:{name:"Космос",icon:"🚀",glyph:"✦",
+    dark:{bg:"radial-gradient(ellipse at 50% 20%,#1a1040 0%,#0b0b26 60%,#070718 100%)",card:"rgba(255,255,255,.07)",text:"#f0ecff",sub:"#b8aede",accent:"#b39dff",accent2:"#d9ccff",border:"rgba(179,157,255,.45)",shadow:"rgba(179,157,255,.25)",part:["#ffffff","#ffe9a8","#b39dff"]},
+    light:{bg:"radial-gradient(ellipse at 50% 20%,#efeaff 0%,#e2dcfa 60%,#d8d0f5 100%)",card:"#ffffff",text:"#3a2f6e",sub:"#7a6fb0",accent:"#7a5fd0",accent2:"#a894e8",border:"#d0c6ec",shadow:"rgba(122,95,208,.2)",part:["#4a3f9e","#7a5fd0","#a084e0"]}},
+  sun:{name:"Солнце",icon:"☀",glyph:"✸",
+    dark:{bg:"linear-gradient(165deg,#2e1e10,#4a3018)",card:"rgba(255,255,255,.07)",text:"#fff3dd",sub:"#d8c0a0",accent:"#ffc14d",accent2:"#ffdb94",border:"rgba(255,193,77,.4)",shadow:"rgba(255,193,77,.22)",part:["#ffd98f","#ffcf6e","#ffedb8"]},
+    light:{bg:"linear-gradient(165deg,#fff7e8,#fdf0d4)",card:"#ffffff",text:"#7a5210",sub:"#a8864a",accent:"#e89820",accent2:"#ffc868",border:"#f2ddb0",shadow:"rgba(232,152,32,.2)",part:["#ffd06e","#f8b84a","#ffeab0"]}},
+  ocean:{name:"Океан",icon:"🌊",glyph:"❉",
+    dark:{bg:"linear-gradient(165deg,#0d2b3a,#143f4e)",card:"rgba(255,255,255,.07)",text:"#e6faff",sub:"#a0ccda",accent:"#5fd0d9",accent2:"#9ce8ee",border:"rgba(95,208,217,.4)",shadow:"rgba(95,208,217,.2)",part:["#a5e8ee","#8fd8e0","#c2f0f5"]},
+    light:{bg:"linear-gradient(165deg,#eafaff,#ddeffa)",card:"#ffffff",text:"#1f5b66",sub:"#4a8a95",accent:"#26a0ad",accent2:"#7fd0da",border:"#c2e4ec",shadow:"rgba(38,160,173,.18)",part:["#8fd8e0","#6fc0cc","#b8ecf2"]}}
+};
+const KEYS = Object.keys(THEMES);
+let theme = localStorage.getItem("quiz_theme") || "sakura";
+let side  = localStorage.getItem("quiz_side")  || "light";
+let idx = 0, score = 0, order = [];
+const $ = id => document.getElementById(id);
+function pal(){ return THEMES[theme][side]; }
+function applyTheme(){
+  const p = pal();
+  for(const k of ["bg","card","text","sub","accent","accent2","border","shadow"])
+    document.documentElement.style.setProperty("--"+k, p[k]);
+  document.querySelectorAll(".tdot").forEach(d=>d.classList.toggle("on", d.dataset.t===theme));
+  localStorage.setItem("quiz_theme", theme);
+  localStorage.setItem("quiz_side", side);
+  spawnParticles(); spaceExtras();
+  $("sphint").classList.toggle("hidden", theme!=="space");
+}
+function buildTopbar(){
+  const bar = $("topbar"); bar.innerHTML = "";
+  const holder = document.createElement("div");
+  holder.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
+  for(const k of KEYS){
+    const b = document.createElement("button");
+    b.className = "tdot"; b.dataset.t = k; b.textContent = THEMES[k].icon; b.title = THEMES[k].name;
+    b.onclick = ()=>{ theme = k; applyTheme(); };
+    holder.appendChild(b);
+  }
+  const sb = document.createElement("button");
+  sb.className = "sidebtn"; sb.id = "sideBtn";
+  sb.onclick = ()=>{ side = side==="dark" ? "light":"dark"; applyTheme(); };
+  bar.appendChild(holder); bar.appendChild(sb);
+}
+function spawnParticles(){
+  const box = $("part"); box.innerHTML = "";
+  const g = THEMES[theme].glyph, colors = pal().part;
+  for(let i=0;i<26;i++){
+    const d = document.createElement("div");
+    d.className = "part"; d.textContent = g;
+    d.style.left = Math.random()*100+"vw";
+    d.style.fontSize = 13+Math.random()*14+"px";
+    d.style.color = colors[i%colors.length];
+    d.style.animationDuration = (7+Math.random()*9)+"s";
+    d.style.animationDelay = (-Math.random()*12)+"s";
+    box.appendChild(d);
+  }
+}
+let meteorTimer = null;
+function spaceExtras(){
+  const tw = $("twinkle"); tw.innerHTML = "";
+  if(meteorTimer){ clearInterval(meteorTimer); meteorTimer = null; }
+  if(theme!=="space") return;
+  const starColor = side==="dark" ? "#ffffff" : "#4a3f9e";
+  for(let i=0;i<80;i++){
+    const s = document.createElement("div");
+    s.className = "tw";
+    const sz = 1+Math.random()*2.4;
+    s.style.cssText = "left:"+Math.random()*100+"vw;top:"+Math.random()*100+"vh;width:"+sz+"px;height:"+sz+"px;background:"+starColor+";animation-duration:"+(1.5+Math.random()*3)+"s;animation-delay:"+(Math.random()*3)+"s";
+    tw.appendChild(s);
+  }
+  meteorTimer = setInterval(()=>{
+    const m = document.createElement("div");
+    m.className = "meteor";
+    m.style.left = Math.random()*60+"vw";
+    m.style.top = Math.random()*20+"%";
+    document.body.appendChild(m);
+    setTimeout(()=>m.remove(), 1500);
+  }, 9000);
+}
+document.addEventListener("keydown", e=>{
+  if(e.code!=="Space" || theme!=="space") return;
+  e.preventDefault();
+  const r = document.createElement("div");
+  r.className = "rocket"; r.textContent = "🚀";
+  r.style.left = 10+Math.random()*80+"vw";
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(), 2700);
+});
+function showMenu(){
+  $("quiz").classList.add("hidden"); $("final").classList.add("hidden");
+  $("menu").classList.remove("hidden"); renderBest();
+}
+function startGame(){
+  order = QUESTIONS.map((_,i)=>i).sort(()=>Math.random()-.5);
+  idx = 0; score = 0;
+  $("menu").classList.add("hidden"); $("final").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  renderQ();
+}
+function renderQ(){
+  const q = QUESTIONS[order[idx]];
+  $("counter").textContent = "Вопрос "+(idx+1)+" из 100";
+  $("score").textContent = "★ "+score;
+  $("pbar").style.width = (idx/100*100)+"%";
+  $("qtext").textContent = q[0];
+  $("feedback").className = "feedback";
+  $("nextBtn").classList.add("hidden");
+  const box = $("opts"); box.innerHTML = "";
+  q[1].forEach((opt,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = opt;
+    b.onclick = ()=>answer(i, b);
+    box.appendChild(b);
+  });
+}
+function answer(i, btn){
+  const q = QUESTIONS[order[idx]];
+  const buttons = [...document.querySelectorAll(".opt")];
+  buttons.forEach(b=>b.disabled = true);
+  buttons[q[2]].classList.add("correct");
+  if(i===q[2]) score++;
+  else btn.classList.add("wrong");
+  $("score").textContent = "★ "+score;
+  const f = $("feedback");
+  f.innerHTML = (i===q[2] ? "<b style='color:var(--accent)'>Верно!</b> " : "<b style='color:#d9536a'>Не совсем…</b> ") + q[3];
+  f.classList.add("show");
+  const n = $("nextBtn");
+  n.textContent = idx===99 ? "Узнать результат 🏆" : "Дальше →";
+  n.classList.remove("hidden");
+}
+function nextQ(){
+  idx++;
+  if(idx>=100) finish(); else renderQ();
+}
+function finish(){
+  $("quiz").classList.add("hidden"); $("final").classList.remove("hidden");
+  const best = Math.max(score, +(localStorage.getItem("quiz_best")||0));
+  localStorage.setItem("quiz_best", best);
+  const s = score>=90?3:score>=70?2:score>=50?1:0;
+  $("stars").textContent = "★".repeat(s) + "☆".repeat(3-s);
+  $("finalScore").textContent = "Результат: "+score+" из 100";
+  $("finalMsg").textContent = s===3 ? "Блестяще! Ты знаток русского языка!" : s===2 ? "Отличный результат! Ещё чуть-чуть до совершенства." : s===1 ? "Хорошее начало — продолжай тренироваться!" : "Не расстраивайся — впереди много новых попыток!";
+  $("pbar").style.width = "100%";
+}
+function renderBest(){
+  const best = +(localStorage.getItem("quiz_best")||0);
+  $("bestLine").innerHTML = best>0 ? "Твой лучший результат: <b>"+best+" из 100</b>" : "Пройди игру — и здесь появится твой рекорд.";
+}
+function renderThemes(id){
+  const box = $(id); box.innerHTML = "";
+  for(const k of KEYS){
+    const b = document.createElement("button");
+    b.className = "tdot"; b.dataset.t = k; b.textContent = THEMES[k].icon; b.title = THEMES[k].name;
+    b.onclick = ()=>{ theme = k; applyTheme(); };
+    box.appendChild(b);
+  }
+}
+buildTopbar();
+renderThemes("menuThemes");
+renderThemes("finalThemes");
+applyTheme();
+showMenu();
+</script>
+</body>
+</html>
